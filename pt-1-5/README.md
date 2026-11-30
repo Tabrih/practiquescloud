@@ -50,6 +50,24 @@ El CIDR de les subnets es calcula amb `cidrsubnet`:
 Tots els recursos que admeten tags porten `Project = var.project_name`. Les
 associacions de taula de rutes no admeten tags al provider d'AWS.
 
+## Captures
+
+![VPC](assets/vpc.png)
+
+![Subxarxes](assets/subnets.png)
+
+![Taula de rutes](assets/route_table.png)
+
+![Security Group — regles d'entrada](assets/security_group_inbound.png)
+
+![Security Group — regles de sortida](assets/security_group_outbound.png)
+
+![Instàncies EC2](assets/ec2_instances.png)
+
+![Bucket S3](assets/s3_bucket.png)
+
+![Sortida de terraform output](assets/outputs.png)
+
 ## Execució
 
 ```bash
