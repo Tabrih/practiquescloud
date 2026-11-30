@@ -1,0 +1,29 @@
+cal4010@linux:~/practiquescloud/pt-1-5$ terraform output instances
+[
+  {
+    "id" = "i-0ea11a87e2c0b7d45"
+    "name" = "pt-1-5-public-1-1"
+    "private_ip" = "10.0.0.193"
+    "public_ip" = "100.54.75.37"
+  },
+  {
+    "id" = "i-055fef44168120fd7"
+    "name" = "pt-1-5-public-2-1"
+    "private_ip" = "10.0.1.223"
+    "public_ip" = "18.234.167.253"
+  },
+  {
+    "id" = "i-0c69433e6b7a52d7f"
+    "name" = "pt-1-5-private-1-1"
+    "private_ip" = "10.0.2.88"
+    "public_ip" = ""
+  },
+  {
+    "id" = "i-0c47a95bd16caec5b"
+    "name" = "pt-1-5-private-2-1"
+    "private_ip" = "10.0.3.189"
+    "public_ip" = ""
+  },
+]
+cal4010@linux:~/practiquescloud/pt-1-5$ terraform output s3_bucket_name
+"pt-1-5-585554615764"
