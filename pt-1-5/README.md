@@ -9,6 +9,14 @@ variables.
 ```
 pt-1-5/
 ├── assets/
+│   ├── ec2_instances.png
+│   ├── outputs.png
+│   ├── route_table.png
+│   ├── s3_bucket.png
+│   ├── security_group_inbound.png
+│   ├── security_group_outbound.png
+│   ├── subnets.png
+│   └── vpc.png
 ├── README.md
 ├── main.tf
 ├── variables.tf
