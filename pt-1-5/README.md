@@ -35,22 +35,18 @@ El CIDR de les subnets es calcula amb `cidrsubnet`:
 - Públiques: `10.0.0.0/24`, `10.0.1.0/24`, ...
 - Privades: `10.0.2.0/24`, `10.0.3.0/24`, ...
 
-## Recursos
+## Passos
 
-1. **Xarxa**: VPC, subnets públiques i privades amb `count`, Internet Gateway i
-   taula de rutes pública amb `0.0.0.0/0 → igw`.
-2. **Seguretat**: HTTP (`80`) des de qualsevol IP, SSH (`22`) des de `my_ip`,
-   ICMP només des de `vpc_cidr` i tot el tràfic sortint.
-3. **Instàncies**: `instance_count` instàncies a cada subnet, pública o privada,
-   amb el tipus i la AMI de les variables.
-4. **S3**: bucket creat només si `create_s3_bucket = true`, amb `count`.
-5. **Outputs**: ID, IP pública i IP privada de cada instància, i el nom del bucket
-   si s'ha creat.
+### Pas 1 — Configuració inicial
 
-Tots els recursos que admeten tags porten `Project = var.project_name`. Les
-associacions de taula de rutes no admeten tags al provider d'AWS.
+`variables.tf` defineix totes les variables parametritzables (vegeu la taula de
+més amunt) i `provider.tf` configura el proveïdor d'AWS amb `var.region`.
 
-## Captures
+### Pas 2 — Xarxa i subxarxes
+
+Es crea la VPC amb `var.vpc_cidr`, les subnets públiques i privades amb `count`
+(segons `subnet_count`), l'Internet Gateway i la taula de rutes pública amb la
+ruta `0.0.0.0/0 → igw`.
 
 ![VPC](assets/vpc.png)
 
@@ -58,15 +54,38 @@ associacions de taula de rutes no admeten tags al provider d'AWS.
 
 ![Taula de rutes](assets/route_table.png)
 
-![Security Group — regles d'entrada](assets/security_group_inbound.png)
+### Pas 3 — Instàncies EC2
 
-![Security Group — regles de sortida](assets/security_group_outbound.png)
+Primer, el grup de seguretat: HTTP (`80`) des de qualsevol IP, SSH (`22`) només
+des de `my_ip`, ICMP només des de `vpc_cidr` i tot el tràfic sortint. Després, les
+instàncies públiques i privades amb `count`, assignades a les seves subnets.
+
+![Regles d'entrada del Security Group](assets/security_group_inbound.png)
+
+![Regles de sortida del Security Group](assets/security_group_outbound.png)
 
 ![Instàncies EC2](assets/ec2_instances.png)
 
+### Pas 4 — Bucket S3 condicional
+
+El bucket es crea només si `create_s3_bucket = true`, amb `count`.
+
 ![Bucket S3](assets/s3_bucket.png)
 
+### Pas 5 — Outputs
+
+Es mostren la ID, la IP pública i la IP privada de cada instància, i el nom del
+bucket si s'ha creat.
+
+```bash
+terraform output instances
+terraform output s3_bucket_name
+```
+
 ![Sortida de terraform output](assets/outputs.png)
+
+Tots els recursos que admeten tags porten `Project = var.project_name`. Les
+associacions de taula de rutes no admeten tags al provider d'AWS.
 
 ## Execució
 
@@ -87,13 +106,6 @@ terraform apply \
   -var='instance_count=2' \
   -var='create_s3_bucket=true' \
   -var='my_ip=203.0.113.0/24'
-```
-
-## Outputs
-
-```bash
-terraform output instances
-terraform output s3_bucket_name
 ```
 
 ## Destrucció
