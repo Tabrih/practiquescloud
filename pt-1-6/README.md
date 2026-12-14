@@ -55,9 +55,13 @@ privades.
 
 ![Key pairs](assets/key_pairs.png)
 
-![Configuració SSH](assets/ssh_config.png)
+![Configuració SSH](assets/config_ssh.png)
 
-![Connexió amb ProxyJump](assets/proxyjump.png)
+![Connexió al bastió](assets/conexion_bastion.png)
+
+![Connexió a private-1](assets/conexion_private_1.png)
+
+![Connexió a private-2](assets/conexion_private_2.png)
 
 ### 5. Bucket S3
 
@@ -71,18 +75,20 @@ Es crea un bucket S3 privat on s'emmagatzemen totes les claus públiques
 ```
 pt-1-6/
 ├── assets/
+│   ├── config_ssh.png
+│   ├── conexion_bastion.png
+│   ├── conexion_private_1.png
+│   ├── conexion_private_2.png
 │   ├── ec2_instances.png
 │   ├── elastic_ips.png
 │   ├── key_pairs.png
 │   ├── nat_gateway.png
-│   ├── proxyjump.png
 │   ├── route_tables_private.png
 │   ├── route_tables_public.png
 │   ├── s3_buckets.png
 │   ├── security_group_bastion_inbound.png
 │   ├── security_group_bastion_outbound.png
 │   ├── security_group_private.png
-│   ├── ssh_config.png
 │   ├── subnets.png
 │   └── vpc.png
 ├── README.md

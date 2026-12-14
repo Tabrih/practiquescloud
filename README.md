@@ -60,18 +60,20 @@ practiquescloud/
 │   └── provider.tf
 └── pt-1-6/
     ├── assets/
+    │   ├── config_ssh.png
+    │   ├── conexion_bastion.png
+    │   ├── conexion_private_1.png
+    │   ├── conexion_private_2.png
     │   ├── ec2_instances.png
     │   ├── elastic_ips.png
     │   ├── key_pairs.png
     │   ├── nat_gateway.png
-    │   ├── proxyjump.png
     │   ├── route_tables_private.png
     │   ├── route_tables_public.png
     │   ├── s3_buckets.png
     │   ├── security_group_bastion_inbound.png
     │   ├── security_group_bastion_outbound.png
     │   ├── security_group_private.png
-    │   ├── ssh_config.png
     │   ├── subnets.png
     │   └── vpc.png
     ├── README.md
