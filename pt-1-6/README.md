@@ -1,0 +1,91 @@
+# pt-1-6 — Arquitectura de xarxa segura amb Bastion Host i ProxyJump
+
+Desplegament d'una arquitectura segura i escalable a AWS: una VPC amb una subxarxa
+pública (bastió), N subxarxes privades i accés a les màquines privades mitjançant
+un Bastion Host amb ProxyJump.
+
+## Components
+
+| Component | Descripció |
+|---|---|
+| VPC | `10.0.0.0/16` |
+| Subxarxa pública | `10.0.1.0/24`, amb Internet Gateway |
+| Subxarxes privades | `10.0.2.0/24`, `10.0.3.0/24`, ... (segons `private_instance_count`), amb NAT Gateway |
+| Bastion Host | 1 EC2 `t3.micro` a la subxarxa pública, amb IP Elàstica (EIP) fixa |
+| Servidors privats | N EC2 `t3.micro`, un per subxarxa privada, rotant entre AZs |
+| Bastion SG | SSH (`22`) des de `allowed_ip`; sortida SSH (`22`) cap a les subxarxes privades |
+| Private SG | SSH (`22`) des del SG del bastió i des de si mateix |
+| Clau SSH | 1 + N parells (bastió + N privades) |
+| Bucket S3 | privat, amb les claus públiques (`.pub`) com a còpia de seguretat |
+
+## Estructura
+
+```
+pt-1-6/
+├── assets/
+├── README.md
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── provider.tf
+├── ssh_config.tpl
+└── setup_ssh.sh
+```
+
+## Variables
+
+| Variable | Descripció | Valor per defecte |
+|---|---|---|
+| `region` | Regió d'AWS | `us-east-1` |
+| `private_instance_count` | Nombre d'instàncies i subxarxes privades | `2` |
+| `allowed_ip` | Xarxa CIDR autoritzada a SSH al bastió | `0.0.0.0/0` |
+
+## Desplegament
+
+```bash
+cd pt-1-6
+terraform init
+terraform fmt
+terraform validate
+terraform apply
+```
+
+Per escalar el nombre de servidors privats:
+
+```bash
+terraform apply -var="private_instance_count=3"
+```
+
+## Configuració local (post-apply)
+
+En acabar `terraform apply`, es generen aquests fitxers al directori:
+
+- `bastion.pem`
+- `private-1.pem`, `private-2.pem`, ... `private-N.pem`
+- `ssh_config_per_connect.txt`
+
+Per automatitzar la configuració:
+
+```bash
+chmod +x setup_ssh.sh
+./setup_ssh.sh
+```
+
+L'script mou les claus `.pem` a `~/.ssh/` amb permis `400` i afegeix la
+configuració del ProxyJump a `~/.ssh/config` (sense duplicar-la).
+
+## Connexió
+
+```bash
+ssh bastion      # bastió directament
+ssh private-1    # servidor privat 1 (a través del bastió)
+ssh private-2    # servidor privat 2 (a través del bastió)
+# ...
+ssh private-N
+```
+
+## Neteja
+
+```bash
+terraform destroy -var="private_instance_count=3"   # amb les mateixes variables de l'apply
+```
