@@ -13,5 +13,5 @@ variable "private_instance_count" {
 variable "allowed_ip" {
   description = "Xarxa CIDR autoritzada a connectar per SSH al bastio."
   type        = string
-  default     = "0.0.0.0/0"
+  default     = "81.42.248.211/32"
 }

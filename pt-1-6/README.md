@@ -106,7 +106,7 @@ pt-1-6/
 |---|---|---|
 | `region` | Regió d'AWS | `us-east-1` |
 | `private_instance_count` | Nombre d'instàncies i subxarxes privades | `2` |
-| `allowed_ip` | Xarxa CIDR autoritzada a SSH al bastió | `0.0.0.0/0` |
+| `allowed_ip` | Xarxa CIDR autoritzada a SSH al bastió | `81.42.248.211/32` |
 
 ## Desplegament
 
