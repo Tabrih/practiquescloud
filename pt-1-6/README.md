@@ -108,6 +108,11 @@ pt-1-6/
 | `private_instance_count` | Nombre d'instàncies i subxarxes privades | `2` |
 | `allowed_ip` | Xarxa CIDR autoritzada a SSH al bastió | `81.42.248.211/32` |
 
+> **Nota:** `allowed_ip` conté la IP pública **actual** de la màquina
+> (`81.42.248.211`), expressada com a `/32` (una sola adreça). Com que és una IP
+> dinàmica, si canvia cal tornar a desplegar amb
+> `terraform apply -var="allowed_ip=<nova_ip>/32"`.
+
 ## Desplegament
 
 ```bash
