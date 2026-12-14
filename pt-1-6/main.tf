@@ -281,17 +281,17 @@ resource "aws_s3_object" "private_key" {
 # Fitxers locals (claus privades i configuracio SSH)
 ###############################################################################
 
-resource "local_file" "bastion_pem" {
-  filename          = "${path.module}/bastion.pem"
-  sensitive_content = tls_private_key.bastion.private_key_pem
-  file_permission   = "0400"
+resource "local_sensitive_file" "bastion_pem" {
+  filename        = "${path.module}/bastion.pem"
+  content         = tls_private_key.bastion.private_key_pem
+  file_permission = "0400"
 }
 
-resource "local_file" "private_pem" {
-  count             = var.private_instance_count
-  filename          = "${path.module}/private-${count.index + 1}.pem"
-  sensitive_content = tls_private_key.private[count.index].private_key_pem
-  file_permission   = "0400"
+resource "local_sensitive_file" "private_pem" {
+  count           = var.private_instance_count
+  filename        = "${path.module}/private-${count.index + 1}.pem"
+  content         = tls_private_key.private[count.index].private_key_pem
+  file_permission = "0400"
 }
 
 resource "local_file" "ssh_config" {
