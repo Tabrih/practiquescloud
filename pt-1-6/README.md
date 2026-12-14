@@ -4,25 +4,87 @@ Desplegament d'una arquitectura segura i escalable a AWS: una VPC amb una subxar
 pública (bastió), N subxarxes privades i accés a les màquines privades mitjançant
 un Bastion Host amb ProxyJump.
 
-## Components
+## Arquitectura
 
-| Component | Descripció |
-|---|---|
-| VPC | `10.0.0.0/16` |
-| Subxarxa pública | `10.0.1.0/24`, amb Internet Gateway |
-| Subxarxes privades | `10.0.2.0/24`, `10.0.3.0/24`, ... (segons `private_instance_count`), amb NAT Gateway |
-| Bastion Host | 1 EC2 `t3.micro` a la subxarxa pública, amb IP Elàstica (EIP) fixa |
-| Servidors privats | N EC2 `t3.micro`, un per subxarxa privada, rotant entre AZs |
-| Bastion SG | SSH (`22`) des de `allowed_ip`; sortida SSH (`22`) cap a les subxarxes privades |
-| Private SG | SSH (`22`) des del SG del bastió i des de si mateix |
-| Clau SSH | 1 + N parells (bastió + N privades) |
-| Bucket S3 | privat, amb les claus públiques (`.pub`) com a còpia de seguretat |
+### 1. Xarxa (VPC)
+
+Es crea una VPC amb el bloc `10.0.0.0/16`, una subxarxa pública (`10.0.1.0/24`)
+amb Internet Gateway i `private_instance_count` subxarxes privades (`10.0.2.0/24`,
+`10.0.3.0/24`, ...) calculades amb `cidrsubnet`. Les subxarxes es distribueixen
+entre les zones de disponibilitat i totes les privades comparteixen un NAT Gateway
+per a l'accés a Internet de sortida.
+
+![VPC](assets/vpc.png)
+
+![Subxarxes](assets/subnets.png)
+
+![Taula de rutes pública](assets/route_tables_public.png)
+
+![Taula de rutes privada](assets/route_tables_private.png)
+
+![NAT Gateway](assets/nat_gateway.png)
+
+![Elastic IPs](assets/elastic_ips.png)
+
+### 2. Instàncies EC2
+
+Un Bastion Host a la subxarxa pública amb una IP Elàstica (EIP) fixa i N servidors
+privats, cadascun a una subxarxa privada diferent.
+
+![Instàncies EC2](assets/ec2_instances.png)
+
+### 3. Seguretat (Security Groups)
+
+El SG del bastió permet SSH (`22`) des de `allowed_ip` i sortides SSH (`22`) cap a
+les subxarxes privades. El SG privat només accepta SSH des del SG del bastió i des
+de si mateix.
+
+![Bastion SG — regles d'entrada](assets/security_group_bastion_inbound.png)
+
+![Bastion SG — regles de sortida](assets/security_group_bastion_outbound.png)
+
+![Private SG](assets/security_group_private.png)
+
+### 4. Claus SSH i ProxyJump
+
+Es generen 1 + N parells de claus SSH (bastió + N privades). Les claus privades
+(`.pem`) es descarreguen a la màquina local i les públiques (`.pub`) es desen al
+bucket S3. L'accés a les màquines privades es fa amb ProxyJump: el client local
+obre un túnel cap al bastió i, a través d'ell, s'autentica contra les màquines
+privades.
+
+![Key pairs](assets/key_pairs.png)
+
+![Configuració SSH](assets/ssh_config.png)
+
+![Connexió amb ProxyJump](assets/proxyjump.png)
+
+### 5. Bucket S3
+
+Es crea un bucket S3 privat on s'emmagatzemen totes les claus públiques
+(`bastion.pub`, `private-1.pub`, `private-2.pub`, ...) com a còpia de seguretat.
+
+![Bucket S3](assets/s3_buckets.png)
 
 ## Estructura
 
 ```
 pt-1-6/
 ├── assets/
+│   ├── ec2_instances.png
+│   ├── elastic_ips.png
+│   ├── key_pairs.png
+│   ├── nat_gateway.png
+│   ├── proxyjump.png
+│   ├── route_tables_private.png
+│   ├── route_tables_public.png
+│   ├── s3_buckets.png
+│   ├── security_group_bastion_inbound.png
+│   ├── security_group_bastion_outbound.png
+│   ├── security_group_private.png
+│   ├── ssh_config.png
+│   ├── subnets.png
+│   └── vpc.png
 ├── README.md
 ├── main.tf
 ├── variables.tf
